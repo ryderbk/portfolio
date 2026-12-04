@@ -3,9 +3,18 @@ import { AnimatePresence, motion } from "framer-motion";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { useData } from "@/context/DataContext";
 import { getLenis, lockScroll } from "@/lib/smooth-scroll";
+import { normalizeImageUrl } from "@/lib/utils";
 import { Arrow } from "./hero";
 
-const imgOf = (p: any): string => p.image || p.images?.[0] || "/images/project-01.webp";
+const FALLBACK_IMG = "/images/project-01.webp";
+const imgOf = (p: any): string => normalizeImageUrl(p.image || p.images?.[0]) || FALLBACK_IMG;
+const onImgError = (e: React.SyntheticEvent<HTMLImageElement>) => {
+  const img = e.currentTarget;
+  if (!img.dataset.fallback) {
+    img.dataset.fallback = "1";
+    img.src = FALLBACK_IMG;
+  }
+};
 
 function CaseStudy({ project, onClose }: { project: any; onClose: () => void }) {
   useEffect(() => {
@@ -23,6 +32,7 @@ function CaseStudy({ project, onClose }: { project: any; onClose: () => void }) 
           src={imgOf(project)}
           alt={project.title}
           decoding="async"
+          onError={onImgError}
         />
         <div className="c-modal-expanded-header">
           <h3 className="c-modal-title">{project.title}</h3>
@@ -93,6 +103,7 @@ export function Projects() {
                   loading="eager"
                   decoding="async"
                   fetchPriority={i === 0 ? "high" : "auto"}
+                  onError={onImgError}
                 />
                 <span className="c-panel-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                 {p.year && <span className="c-panel-year mono">{p.year}</span>}

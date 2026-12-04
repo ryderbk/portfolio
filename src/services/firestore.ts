@@ -16,6 +16,7 @@ import {
 } from 'firebase/firestore';
 import { getFirestoreDb } from '@/lib/firebase';
 import { FIRESTORE_COLLECTIONS } from '@/lib/constants';
+import { normalizeProjectImages } from '@/lib/utils';
 
 const db = getFirestoreDb();
 
@@ -29,7 +30,7 @@ export const subscribeToProjects = (callback: (projects: any[]) => void) => {
   
   return onSnapshot(projectsRef, (snapshot) => {
     console.log(`Firestore: Received snapshot with ${snapshot.docs.length} documents.`);
-    const projects = snapshot.docs.map(doc => ({
+    const projects = snapshot.docs.map(doc => normalizeProjectImages({
       id: doc.id,
       ...doc.data()
     })) as any[];

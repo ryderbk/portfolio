@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from "react";
 import { subscribeToProjects, subscribeToSkills } from "@/services/firestore";
 import { initialProjects } from "@/lib/initial-data";
+import { normalizeProjectImages } from "@/lib/utils";
 
 interface DataContextType {
   projects: any[];
@@ -16,7 +17,7 @@ const CACHE_KEY_SKILLS = "portfolio_cache_skills";
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [projects, setProjects] = useState<any[]>(() => {
     const cached = localStorage.getItem(CACHE_KEY_PROJECTS);
-    return cached ? JSON.parse(cached) : initialProjects;
+    return (cached ? JSON.parse(cached) : initialProjects).map(normalizeProjectImages);
   });
   const [skills, setSkills] = useState<any[]>(() => {
     const cached = localStorage.getItem(CACHE_KEY_SKILLS);
@@ -31,7 +32,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // Start project subscription
     const unsubProjects = subscribeToProjects((data) => {
-      const finalProjects = data.length > 0 ? data : initialProjects;
+      const finalProjects = (data.length > 0 ? data : initialProjects).map(normalizeProjectImages);
       setProjects(finalProjects);
       localStorage.setItem(CACHE_KEY_PROJECTS, JSON.stringify(finalProjects));
       setLoading(false);
