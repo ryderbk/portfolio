@@ -26,7 +26,7 @@ html.lenis, html.lenis body { height: auto; }
   --fg-rgb: var(--cin-fg-rgb, 241, 239, 232);
   --acc-rgb: var(--cin-acc-rgb, 212, 255, 58);
   --scrim-rgb: var(--cin-scrim-rgb, 4, 4, 6);
-  --orb2-rgb: var(--cin-orb2-rgb, 110, 80, 255);
+  --orb2-rgb: var(--cin-orb2-rgb, var(--acc-rgb));
   --f-display: 'Bricolage Grotesque', 'Outfit', system-ui, sans-serif;
   --f-serif: 'Instrument Serif', 'Times New Roman', serif;
   --f-mono: 'JetBrains Mono', ui-monospace, monospace;
