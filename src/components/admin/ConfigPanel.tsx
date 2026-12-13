@@ -1,14 +1,14 @@
 import React from "react";
 import { useSiteConfig } from "@/context/SiteConfigContext";
-import { 
-  RotateCcw, Sun, Moon, Monitor,
-  Type, Maximize, Box, Undo2, Check
+import {
+  Sun, Moon, Monitor,
+  Type, Undo2, Check
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { PRESETS, COLOR_PALETTES, FONT_OPTIONS } from "@/types/site-config";
+import { COLOR_PALETTES, FONT_OPTIONS } from "@/types/site-config";
 
 export default function ConfigPanel() {
-  const { config, updateConfig, resetToDefault, applyPreset, isSyncing, resolvedTheme, visitorTheme } = useSiteConfig();
+  const { config, updateConfig, resolvedTheme, visitorTheme } = useSiteConfig();
   // What this browser is showing right now (admin default, or the website toggle override)
   const activeMode = visitorTheme ?? config.themeMode;
   const { toast } = useToast();
@@ -35,67 +35,11 @@ export default function ConfigPanel() {
     </div>
   );
 
-  const Toggle = ({ value, onChange, label, desc }: { value: boolean, onChange: () => void, label: string, desc: string }) => (
-    <div className="flex items-center justify-between">
-      <div className="flex flex-col">
-        <span className="text-sm font-semibold">{label}</span>
-        <span className="text-xs text-muted-foreground">{desc}</span>
-      </div>
-      <div className="flex items-center gap-3">
-        <span className={`text-[10px] font-bold uppercase ${value ? "text-primary" : "text-muted-foreground"}`}>
-          {value ? "ON" : "OFF"}
-        </span>
-        <button
-          onClick={onChange}
-          className={`w-12 h-6 rounded-full transition-all relative ${value ? "bg-primary" : "bg-muted"}`}
-        >
-          <div className={`absolute top-1 w-4 h-4 rounded-full bg-background transition-all ${value ? "right-1" : "left-1"}`} />
-        </button>
-      </div>
-    </div>
-  );
-
   const selectedPalette = config.selectedPalette || "original";
   const selectedFont = config.selectedFont || "original";
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {/* Preset & Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-primary/5 border border-primary/10">
-        <div className="flex flex-wrap gap-2 items-center min-h-[32px]">
-          <span className="text-xs font-bold uppercase tracking-wider text-primary/70 mr-2">Quick Presets:</span>
-          {Object.keys(PRESETS).map(name => (
-            <button
-              key={name}
-              onClick={() => {
-                applyPreset(name);
-                toast({ title: "Preset Applied", description: `Switched to ${name.replace("-", " ")} style.` });
-              }}
-              className="px-3 py-1.5 bg-background border border-border hover:border-primary rounded-lg text-xs font-bold capitalize transition-all"
-            >
-              {name.replace("-", " ")}
-            </button>
-          ))}
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => {
-              resetToDefault();
-              toast({ title: "Settings Reset", description: "All configuration has been restored to factory defaults." });
-            }}
-            className="px-3 py-1.5 bg-background border border-border hover:bg-red-50 hover:text-red-600 rounded-lg text-xs font-bold flex items-center gap-2 transition-all"
-          >
-            <RotateCcw size={14} /> Reset Defaults
-          </button>
-          {isSyncing && (
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 rounded-lg">
-              <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-              <span className="text-[10px] font-bold text-primary uppercase">Syncing...</span>
-            </div>
-          )}
-        </div>
-      </div>
-
       {/* ─── Configuration Groups ─── */}
       <div className="grid gap-6">
         <ControlGroup title="Theme & Brand" icon={Sun}>
@@ -179,21 +123,6 @@ export default function ConfigPanel() {
           </ControlItem>
         </ControlGroup>
 
-        <ControlGroup title="Display & Layout" icon={Monitor}>
-          <Toggle
-            value={config.fitViewport}
-            label="Fit to Screen (16:9 layout)"
-            desc="Scale vertical spacing on widescreen displays so full sections fit in view"
-            onChange={() => {
-              updateConfig({ fitViewport: !config.fitViewport });
-              toast({
-                title: `Fit to Screen ${!config.fitViewport ? "Enabled" : "Disabled"}`,
-                description: "Viewport scaling has been updated.",
-              });
-            }}
-          />
-        </ControlGroup>
-
         <ControlGroup title="Typography & Font" icon={Type}>
           <ControlItem label="Font Family" description="Select a premium font for the site" fullWidth>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -236,65 +165,6 @@ export default function ConfigPanel() {
                   </button>
                 );
               })}
-            </div>
-          </ControlItem>
-        </ControlGroup>
-
-        <ControlGroup title="Shape & Surface" icon={Box}>
-          <ControlItem label="Corner Radius" description="Roundedness of cards and buttons">
-            <div className="flex justify-between gap-1 p-1 bg-muted/50 rounded-lg">
-              {(["none", "small", "normal", "rounded"] as const).map((r) => (
-                <button
-                  key={r}
-                  onClick={() => updateConfig({ radius: r })}
-                  className={`flex-1 py-1.5 rounded-md text-[10px] font-bold uppercase transition-all ${config.radius === r ? "bg-primary text-primary-foreground shadow-md" : "text-muted-foreground hover:text-foreground"}`}
-                >
-                  {r}
-                </button>
-              ))}
-            </div>
-          </ControlItem>
-          <ControlItem label="Shadow Intensity" description="Depth and elevation of elements">
-            <div className="flex justify-between gap-1 p-1 bg-muted/50 rounded-lg">
-              {(["none", "soft", "medium", "strong"] as const).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => updateConfig({ shadow: s })}
-                  className={`flex-1 py-1.5 rounded-md text-[10px] font-bold uppercase transition-all ${config.shadow === s ? "bg-primary text-primary-foreground shadow-md" : "text-muted-foreground hover:text-foreground"}`}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </ControlItem>
-        </ControlGroup>
-
-        <ControlGroup title="Glassmorphism & Effects" icon={Maximize}>
-          <ControlItem label="Glass Effect" description="Transparency and reflections">
-            <div className="flex items-center gap-3">
-              <span className={`text-[10px] font-bold uppercase ${config.glassEffect ? "text-primary" : "text-muted-foreground"}`}>
-                {config.glassEffect ? "ON" : "OFF"}
-              </span>
-              <button
-                onClick={() => { updateConfig({ glassEffect: !config.glassEffect }); toast({ title: `Glass Effect ${!config.glassEffect ? "Enabled" : "Disabled"}`, description: "Transparency effects have been updated." }); }}
-                className={`w-12 h-6 rounded-full transition-all relative ${config.glassEffect ? "bg-primary" : "bg-muted"}`}
-              >
-                <div className={`absolute top-1 w-4 h-4 rounded-full bg-background transition-all ${config.glassEffect ? "right-1" : "left-1"}`} />
-              </button>
-            </div>
-          </ControlItem>
-          <Toggle value={config.backgroundAnimation} label="Background Particles" desc="Animated background elements"
-              onChange={() => { updateConfig({ backgroundAnimation: !config.backgroundAnimation }); toast({ title: `Background Particles ${!config.backgroundAnimation ? "Enabled" : "Disabled"}`, description: "Background visuals have been updated." }); }} />
-          <ControlItem label="Card Style" description="Select surface style">
-            <div className="grid grid-cols-2 gap-2 bg-muted/30 p-1 rounded-xl">
-              {(["flat", "elevated", "outlined", "glass"] as const).map((s) => (
-                <button key={s}
-                  onClick={() => { updateConfig({ cardStyle: s }); toast({ title: "Card Style Updated", description: `Surface style set to ${s}.` }); }}
-                  className={`px-3 py-2 rounded-lg text-[10px] font-extrabold uppercase transition-all border ${config.cardStyle === s ? "bg-primary text-primary-foreground border-primary shadow-sm" : "bg-background border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"}`}
-                >
-                  {s}
-                </button>
-              ))}
             </div>
           </ControlItem>
         </ControlGroup>

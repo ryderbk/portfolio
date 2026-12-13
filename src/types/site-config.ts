@@ -171,13 +171,6 @@ export const COLOR_PALETTES: ColorPalette[] = [
     light: { bg: "#F5F0E8", surface: "#EDE5D8", accent: "#8A6428", text: "#0A0A0B", muted: "#6B5E50" },
   },
   {
-    id: "alabaster-noir",
-    name: "Alabaster Noir",
-    nativeMode: "light",
-    light: { bg: "#F7F4EF", surface: "#E8E2D9", accent: "#8A5A2B", text: "#0F0E0C", muted: "#6F6558" },
-    dark:  { bg: "#0F0E0C", surface: "#1E1A17", accent: "#E8D9B8", text: "#F7F4EF", muted: "#A39786" },
-  },
-  {
     id: "midnight-cobalt",
     name: "Midnight Cobalt",
     nativeMode: "dark",
