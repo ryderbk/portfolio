@@ -1,17 +1,39 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useSiteConfig } from "@/context/SiteConfigContext";
 import {
   Sun, Moon, Monitor,
   Type, Undo2, Check
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { COLOR_PALETTES, FONT_OPTIONS } from "@/types/site-config";
+import { COLOR_PALETTES, FONT_OPTIONS, GOOGLE_FONTS_BASE } from "@/types/site-config";
+
+const ADMIN_FONT_PREVIEW_LINK_ID = "admin-font-previews";
+const ORIGINAL_PREVIEW_FAMILY = "'Bricolage Grotesque', 'Outfit', system-ui, sans-serif";
 
 export default function ConfigPanel() {
   const { config, updateConfig, resolvedTheme, visitorTheme } = useSiteConfig();
   // What this browser is showing right now (admin default, or the website toggle override)
   const activeMode = visitorTheme ?? config.themeMode;
   const { toast } = useToast();
+
+  // Preload all selectable Google Fonts in the admin panel so every card previews its own typeface
+  useEffect(() => {
+    const params = FONT_OPTIONS.filter((f) => f.importParam).map((f) => `family=${f.importParam}`);
+    if (params.length === 0) return;
+
+    let link = document.getElementById(ADMIN_FONT_PREVIEW_LINK_ID) as HTMLLinkElement | null;
+    if (!link) {
+      link = document.createElement("link");
+      link.id = ADMIN_FONT_PREVIEW_LINK_ID;
+      link.rel = "stylesheet";
+      link.href = `${GOOGLE_FONTS_BASE.replace("?family=", "?")}${params.join("&")}&display=swap`;
+      document.head.appendChild(link);
+    }
+
+    return () => {
+      document.getElementById(ADMIN_FONT_PREVIEW_LINK_ID)?.remove();
+    };
+  }, []);
 
   const ControlGroup = ({ title, children, icon: Icon }: { title: string, children: React.ReactNode, icon?: any }) => (
     <div className="space-y-4 p-6 rounded-2xl border border-border bg-background/50">
@@ -129,6 +151,10 @@ export default function ConfigPanel() {
               {FONT_OPTIONS.map((font) => {
                 const isActive = selectedFont === font.id;
                 const isOriginal = font.id === "original";
+                const previewFamily = font.family || ORIGINAL_PREVIEW_FAMILY;
+                const applyPreviewFont = (el: HTMLElement | null) => {
+                  if (el) el.style.setProperty("font-family", previewFamily, "important");
+                };
 
                 return (
                   <button
@@ -150,13 +176,33 @@ export default function ConfigPanel() {
                     )}
 
                     {isOriginal ? (
-                      <div className="flex items-center gap-1.5">
-                        <Undo2 size={14} className="text-muted-foreground" />
-                        <span className="text-xs font-bold">Original</span>
+                      <div className="flex items-center gap-1.5 pr-6">
+                        <Undo2 size={14} className="text-muted-foreground shrink-0" />
+                        <span
+                          data-font-preview
+                          ref={applyPreviewFont}
+                          className="text-base font-semibold leading-tight"
+                        >
+                          Original
+                        </span>
                       </div>
                     ) : (
-                      <span className="text-sm font-semibold truncate pr-6">{font.name}</span>
+                      <span
+                        data-font-preview
+                        ref={applyPreviewFont}
+                        className="text-base font-semibold truncate pr-6 leading-tight"
+                      >
+                        {font.name}
+                      </span>
                     )}
+
+                    <span
+                      data-font-preview
+                      ref={applyPreviewFont}
+                      className="text-xs text-foreground/80 truncate"
+                    >
+                      Aa Bb Cc · Craft products
+                    </span>
 
                     <div className="flex flex-col">
                       <span className="text-[10px] text-muted-foreground">{font.type}</span>

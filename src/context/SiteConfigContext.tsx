@@ -351,7 +351,7 @@ export const SiteConfigProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     style.id = STYLE_ID;
     style.innerHTML = `
       /* Extreme reset for all text-bearing elements and Tailwind font classes */
-      *, .font-sans, .font-display, .font-projects, [class*="font-"] {
+      *:not([data-font-preview]), .font-sans:not([data-font-preview]), .font-display:not([data-font-preview]), .font-projects:not([data-font-preview]), [class*="font-"]:not([data-font-preview]) {
         font-family: ${fontValue} !important;
       }
       /* Protect monospace elements */
